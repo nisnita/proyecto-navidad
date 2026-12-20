@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear tarjeta de Navidad 🎄</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+    <main class="tarjeta">
+        <div class="marco-dorado">
+            <h1>¡Feliz Navidad!</h1>
+            <p class="subtitulo">¿De quién viene esta tarjeta?</p>
+            <div class="linea-oro"></div>
+
+            <form id="form-nombre" class="form-personalizar">
+                <input
+                    type="text"
+                    id="input-nombre"
+                    placeholder="Ej: María, Juan, Familia Pérez..."
+                    maxlength="35"
+                    required
+                >
+                <button type="submit" class="btn-dorado">Crear tarjeta ✨</button>
+            </form>
+
+            <a href="../index.html" class="btn-secundario">Volver a la tarjeta</a>
+        </div>
+    </main>
+
+    <script src="../js/script.js"></script>
+    <script>
+        (function () {
+            const form = document.getElementById("form-nombre");
+            const input = document.getElementById("input-nombre");
+            if (!form || !input || form.dataset.inlineBound) return;
+            form.dataset.inlineBound = "1";
+
+            form.addEventListener("submit", function (e) {
+                e.preventDefault();
+                const valor = input.value.trim();
+                if (!valor) return;
+                window.location.href = "../index.html?de=" + encodeURIComponent(valor);
+            });
+        })();
+    </script>
+</body>
+</html>
