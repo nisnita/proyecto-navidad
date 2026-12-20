@@ -10,7 +10,7 @@ function obtenerNombreActual() {
 function construirMensajeTarjeta() {
     const nombre = obtenerNombreActual();
     const url = window.location.href.split("#")[0];
-    return `¡Feliz Navidad! De parte de ${nombre}. ${url}`;
+    return `🎄 ¡Feliz Navidad! De parte de ${nombre}. Que nunca te falte un motivo para sonreír: ${url}`;
 }
 
 function actualizarWhatsAppLink() {
@@ -36,8 +36,9 @@ async function copiarMensajeSeguro() {
 
     const area = document.createElement("textarea");
     area.value = texto;
+    area.setAttribute("readonly", "");
     area.style.position = "fixed";
-    area.style.left = "-9999px";
+    area.style.opacity = "0";
     document.body.appendChild(area);
     area.focus();
     area.select();

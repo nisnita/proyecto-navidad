@@ -158,7 +158,7 @@
             if (span) span.textContent = nombre;
 
             const urlTarjeta = window.location.href.split("#")[0];
-            const mensaje = "¡Feliz Navidad! De parte de " + nombre + ". " + urlTarjeta;
+            const mensaje = "🎄 ¡Feliz Navidad! De parte de " + nombre + ". Que nunca te falte un motivo para sonreír: " + urlTarjeta;
 
             const linkWa = document.getElementById("link-whatsapp");
             if (linkWa) {
@@ -180,6 +180,9 @@
 
                     const aux = document.createElement("textarea");
                     aux.value = mensaje;
+                    aux.setAttribute("readonly", "");
+                    aux.style.position = "fixed";
+                    aux.style.opacity = "0";
                     document.body.appendChild(aux);
                     aux.select();
                     let ok = false;

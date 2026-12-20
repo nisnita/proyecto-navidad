@@ -8,11 +8,12 @@ body {
     background: radial-gradient(circle at top, #14533b 0%, #07261a 65%, #03140d 100%);
     color: #f6e7c1;
     font-family: 'Montserrat', sans-serif;
-    min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     justify-content: center;
     align-items: center;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
     position: relative;
     padding: 20px;
 }
@@ -155,6 +156,7 @@ h1 {
     justify-content: center;
     cursor: pointer;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .btn-dorado:hover {
@@ -189,6 +191,7 @@ h1 {
     background: transparent;
     cursor: pointer;
     transition: background 0.2s ease, color 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .btn-secundario:hover {
@@ -218,6 +221,10 @@ h1 {
 }
 
 @media (max-width: 480px) {
+    body {
+        padding: 14px;
+    }
+
     .marco-dorado {
         padding: 22px 18px 26px;
     }
