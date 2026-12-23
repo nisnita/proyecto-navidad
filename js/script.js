@@ -2,23 +2,28 @@ function leerParametrosTarjeta() {
     const params = new URLSearchParams(window.location.search);
     const de = (params.get("de") || "").trim();
     const para = (params.get("para") || "").trim();
-    return { de, para };
+    const abierta = params.get("abierta") === "1";
+    return { de, para, abierta };
 }
 
 function construirMensajeTarjeta() {
     const { de, para } = leerParametrosTarjeta();
-    const url = window.location.href.split("#")[0];
+    const params = new URLSearchParams(window.location.search);
+    params.delete("abierta");
+    const query = params.toString();
+    const base = window.location.href.split("?")[0].split("#")[0];
+    const url = query ? `${base}?${query}` : base;
 
     if (de && para) {
-        return `🎄 ¡Feliz Navidad! Para ${para}, de parte de ${de}. Que nunca te falte un motivo para sonreír: ${url}`;
+        return `🎄 ¡Feliz Navidad! Para ${para}, de parte de ${de}. Que Dios bendiga tu hogar y el Niño Jesús llene tu vida de paz y luz: ${url}`;
     }
     if (de) {
-        return `🎄 ¡Feliz Navidad! De parte de ${de}. Que nunca te falte un motivo para sonreír: ${url}`;
+        return `🎄 ¡Feliz Navidad! De parte de ${de}. Que Dios bendiga tu hogar y el Niño Jesús llene tu vida de paz y luz: ${url}`;
     }
     if (para) {
-        return `🎄 ¡Feliz Navidad! Para ${para}. Que nunca te falte un motivo para sonreír: ${url}`;
+        return `🎄 ¡Feliz Navidad! Para ${para}. Que Dios bendiga tu hogar y el Niño Jesús llene tu vida de paz y luz: ${url}`;
     }
-    return `🎄 ¡Feliz Navidad! Que nunca te falte un motivo para sonreír: ${url}`;
+    return `🎄 ¡Feliz Navidad! Que Dios bendiga tu hogar y el Niño Jesús llene tu vida de paz y luz: ${url}`;
 }
 
 function actualizarWhatsAppLink() {
@@ -67,7 +72,62 @@ async function copiarMensajeSeguro() {
     }
 }
 
-/* --- Villancico Web Audio API (sin choque con el botón) --- */
+/* --- Explosión de copos por toda la pantalla al abrir --- */
+function lanzarRafagaCopos() {
+    const ancho = window.innerWidth;
+    const alto = window.innerHeight;
+    const radioMax = Math.hypot(ancho, alto) * 0.62;
+
+    const totalAnillo = 54;
+    for (let i = 0; i < totalAnillo; i++) {
+        const c = document.createElement("span");
+        c.className = "copo-rafaga";
+        c.textContent = i % 4 === 0 ? "✦" : "❄";
+        c.style.left = "50vw";
+        c.style.top = "50vh";
+        c.style.fontSize = `${Math.random() * 20 + 14}px`;
+
+        const angulo = (Math.PI * 2 * i) / totalAnillo + (Math.random() - 0.5) * 0.14;
+        const factor = 0.45 + Math.random() * 0.65;
+        const dx = Math.cos(angulo) * radioMax * factor;
+        const dy = Math.sin(angulo) * radioMax * factor;
+
+        c.style.setProperty("--dx", `${dx}px`);
+        c.style.setProperty("--dy", `${dy}px`);
+        c.style.setProperty("--escala", `${(Math.random() * 0.8 + 1.05).toFixed(2)}`);
+        c.style.setProperty("--rot", `${Math.random() > 0.5 ? "" : "-"}${Math.floor(Math.random() * 280 + 180)}deg`);
+        c.style.setProperty("--dur", `${(Math.random() * 0.45 + 1.15).toFixed(2)}s`);
+
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 1700);
+    }
+
+    const totalPantalla = 36;
+    for (let i = 0; i < totalPantalla; i++) {
+        const c = document.createElement("span");
+        c.className = "copo-rafaga";
+        const origenX = Math.random() * ancho;
+        const origenY = Math.random() * alto;
+        c.textContent = i % 3 === 0 ? "✦" : "❄";
+        c.style.left = `${origenX}px`;
+        c.style.top = `${origenY}px`;
+        c.style.fontSize = `${Math.random() * 18 + 12}px`;
+
+        const dx = (Math.random() - 0.5) * 260;
+        const dy = (Math.random() - 0.5) * 260 + 90;
+
+        c.style.setProperty("--dx", `${dx}px`);
+        c.style.setProperty("--dy", `${dy}px`);
+        c.style.setProperty("--escala", `${(Math.random() * 0.6 + 0.9).toFixed(2)}`);
+        c.style.setProperty("--rot", `${Math.floor(Math.random() * 360)}deg`);
+        c.style.setProperty("--dur", `${(Math.random() * 0.5 + 1.1).toFixed(2)}s`);
+
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 1700);
+    }
+}
+
+/* --- Villancico Web Audio API --- */
 const VillancicoAudio = (() => {
     let ctx = null;
     let timer = null;
@@ -84,7 +144,7 @@ const VillancicoAudio = (() => {
     ];
 
     function sonarCampanita(freq, dur) {
-        if (!ctx) return;
+        if (!ctx || !reproduciendo) return;
         const ahora = ctx.currentTime;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
@@ -144,6 +204,10 @@ const VillancicoAudio = (() => {
     function detener() {
         reproduciendo = false;
         clearTimeout(timer);
+        timer = null;
+        if (ctx && ctx.state === "running") {
+            ctx.suspend().catch(() => {});
+        }
         actualizarBoton();
     }
 
@@ -161,13 +225,60 @@ const VillancicoAudio = (() => {
 function configurarSobreEntrada() {
     const sobre = document.getElementById("sobre-entrada");
     const btnAbrir = document.getElementById("btn-abrir-tarjeta");
+    const capaCopo = document.getElementById("capa-copo");
+    const tarjeta = document.querySelector(".tarjeta");
     if (!sobre || !btnAbrir) return;
 
-    btnAbrir.addEventListener("click", async () => {
+    const { abierta } = leerParametrosTarjeta();
+    let recienCreada = false;
+    try {
+        recienCreada = sessionStorage.getItem("tarjeta_recien_creada") === "1";
+        if (recienCreada) sessionStorage.removeItem("tarjeta_recien_creada");
+    } catch {}
+
+    if (abierta || recienCreada) {
+        sobre.style.transition = "none";
         sobre.classList.add("oculto");
+        if (abierta && window.history && window.history.replaceState) {
+            const params = new URLSearchParams(window.location.search);
+            params.delete("abierta");
+            const qs = params.toString();
+            const nuevaUrl = window.location.pathname + (qs ? `?${qs}` : "");
+            window.history.replaceState({}, "", nuevaUrl);
+        }
+        return;
+    }
+
+    btnAbrir.addEventListener("click", async () => {
+        if (capaCopo) {
+            capaCopo.classList.add("activa");
+        }
+        lanzarRafagaCopos();
+        sobre.classList.add("oculto");
+        if (tarjeta) {
+            tarjeta.classList.add("revelando");
+        }
         await VillancicoAudio.iniciar();
+        setTimeout(() => {
+            if (capaCopo) capaCopo.classList.remove("activa");
+        }, 1250);
     });
 }
+
+/* --- Detener música al salir, minimizar o ir a otra página --- */
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+        VillancicoAudio.detener();
+    }
+});
+
+window.addEventListener("pagehide", () => {
+    VillancicoAudio.detener();
+});
+
+window.addEventListener("beforeunload", () => {
+    VillancicoAudio.detener();
+});
 
 document.addEventListener("click", (e) => {
     const btnMusica = e.target.closest("#btn-musica");
@@ -187,6 +298,13 @@ document.addEventListener("click", (e) => {
     const linkWa = e.target.closest("#link-whatsapp");
     if (linkWa) {
         actualizarWhatsAppLink();
+        VillancicoAudio.detener();
+        return;
+    }
+
+    const linkCrear = e.target.closest('a[href*="crear.html"]');
+    if (linkCrear) {
+        VillancicoAudio.detener();
     }
 });
 
@@ -228,6 +346,10 @@ function iniciarTarjeta() {
 
             if (errorForm) errorForm.textContent = "";
 
+            try {
+                sessionStorage.setItem("tarjeta_recien_creada", "1");
+            } catch {}
+
             const origen = window.location.origin && window.location.origin !== "null"
                 ? window.location.origin
                 : "";
@@ -235,7 +357,7 @@ function iniciarTarjeta() {
                 ? window.location.pathname.replace(/\/pages\/[^/]*$/, "/index.html")
                 : window.location.pathname.replace(/[^/]*$/, "index.html");
 
-            const params = new URLSearchParams({ de: deVal, para: paraVal });
+            const params = new URLSearchParams({ de: deVal, para: paraVal, abierta: "1" });
             window.location.href = `${origen}${rutaIndex}?${params.toString()}`;
         });
     }
