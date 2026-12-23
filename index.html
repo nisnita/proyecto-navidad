@@ -4,11 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>¡Feliz Navidad! 🎄</title>
-    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b3d2b' stroke='%23f5d27a' stroke-width='3'/%3E%3Cpolygon points='32,10 16,36 24,36 14,50 50,50 40,36 48,36' fill='%232e8b57'/%3E%3Ccircle cx='32' cy='10' r='4' fill='%23f5d27a'/%3E%3Ccircle cx='28' cy='33' r='2.5' fill='%23e3565e'/%3E%3Ccircle cx='38' cy='41' r='2.5' fill='%23fff0b8'/%3E%3C/svg%3E">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
+
+    <div id="sobre-entrada" class="sobre-entrada" role="dialog" aria-modal="true" aria-label="Sobre de tarjeta navideña">
+        <div class="sobre-caja">
+            <span class="sobre-sello">🎄</span>
+            <p class="sobre-texto">Tienes una tarjeta navideña</p>
+            <button type="button" id="btn-abrir-tarjeta" class="btn-dorado">Abrir tarjeta con música ✨</button>
+        </div>
+    </div>
 
     <main class="tarjeta">
         <div class="marco-dorado">
@@ -132,7 +140,10 @@
             </div>
 
             <h1>¡Feliz Navidad!</h1>
-            <p class="nombre">De: <span id="nombre-remitente">tu familia</span></p>
+            <div class="destinatarios">
+                <p class="nombre">De: <span id="nombre-remitente">Familia</span></p>
+                <p class="nombre">Para: <span id="nombre-destinatario">Familia</span></p>
+            </div>
             <div class="linea-oro"></div>
 
             <p id="mensaje">
@@ -140,65 +151,17 @@
             </p>
 
             <div class="acciones-tarjeta">
+                <button type="button" id="btn-musica" class="btn-secundario" aria-pressed="false">♪ Activar villancico</button>
                 <div class="botones-compartir-rapidos">
                     <button type="button" id="btn-copiar-enlace" class="btn-dorado">Copiar enlace</button>
                     <a id="link-whatsapp" class="btn-dorado" href="https://api.whatsapp.com/send" target="_blank" rel="noopener noreferrer">Enviar por WhatsApp</a>
                 </div>
                 <span id="estado-compartir" class="estado-compartir"></span>
-                <a href="pages/crear.html" class="btn-secundario">Crear tarjeta con mi nombre</a>
+                <a href="pages/crear.html" class="btn-secundario">Crear Tarjeta Navideña</a>
             </div>
         </div>
     </main>
 
     <script src="js/script.js"></script>
-    <script>
-        (function () {
-            const params = new URLSearchParams(window.location.search);
-            const nombre = (params.get("de") || "").trim() || "tu familia";
-            const span = document.getElementById("nombre-remitente");
-            if (span) span.textContent = nombre;
-
-            const urlTarjeta = window.location.href.split("#")[0];
-            const mensaje = "🎄 ¡Feliz Navidad! De parte de " + nombre + ". Que nunca te falte un motivo para sonreír: " + urlTarjeta;
-
-            const linkWa = document.getElementById("link-whatsapp");
-            if (linkWa) {
-                linkWa.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(mensaje);
-            }
-
-            const btnCopiar = document.getElementById("btn-copiar-enlace");
-            const estado = document.getElementById("estado-compartir");
-            if (btnCopiar && !btnCopiar.dataset.inlineBound) {
-                btnCopiar.dataset.inlineBound = "1";
-                btnCopiar.addEventListener("click", async function () {
-                    try {
-                        if (navigator.clipboard && window.isSecureContext) {
-                            await navigator.clipboard.writeText(mensaje);
-                            if (estado) estado.textContent = "¡Enlace copiado!";
-                            return;
-                        }
-                    } catch (_) {}
-
-                    const aux = document.createElement("textarea");
-                    aux.value = mensaje;
-                    aux.setAttribute("readonly", "");
-                    aux.style.position = "fixed";
-                    aux.style.opacity = "0";
-                    document.body.appendChild(aux);
-                    aux.select();
-                    let ok = false;
-                    try { ok = document.execCommand("copy"); } catch (_) {}
-                    aux.remove();
-
-                    if (ok) {
-                        if (estado) estado.textContent = "¡Enlace copiado!";
-                    } else {
-                        window.prompt("Copia este enlace:", mensaje);
-                        if (estado) estado.textContent = "Listo para copiar.";
-                    }
-                });
-            }
-        })();
-    </script>
 </body>
 </html>

@@ -18,6 +18,49 @@ body {
     padding: 20px;
 }
 
+.sobre-entrada {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at top, rgba(16, 68, 48, 0.96) 0%, rgba(4, 24, 16, 0.99) 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 20;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.sobre-entrada.oculto {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.sobre-caja {
+    background: linear-gradient(180deg, rgba(13, 62, 43, 0.95) 0%, rgba(7, 36, 25, 0.98) 100%);
+    border: 1.5px solid rgba(245, 210, 122, 0.7);
+    border-radius: 22px;
+    padding: 36px 28px;
+    max-width: 380px;
+    width: 100%;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+}
+
+.sobre-sello {
+    font-size: 2.6rem;
+}
+
+.sobre-texto {
+    font-size: 1rem;
+    letter-spacing: 1px;
+    color: #fff5dc;
+}
+
 .tarjeta {
     background: linear-gradient(180deg, rgba(13, 62, 43, 0.92) 0%, rgba(7, 36, 25, 0.96) 100%);
     border-radius: 24px;
@@ -84,12 +127,19 @@ h1 {
     margin-top: 6px;
 }
 
+.destinatarios {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 6px;
+}
+
 .nombre {
     font-size: 1.05rem;
     font-weight: 400;
     letter-spacing: 1.5px;
     color: #e2cfa0;
-    margin-top: 6px;
+    margin-top: 0;
 }
 
 .nombre span {
@@ -119,7 +169,18 @@ h1 {
     margin-top: 10px;
 }
 
-#input-nombre {
+.campo-etiqueta {
+    text-align: left;
+    font-size: 0.82rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #f5d27a;
+    margin-bottom: -8px;
+    padding-left: 8px;
+}
+
+#input-nombre,
+#input-para {
     width: 100%;
     padding: 13px 18px;
     border-radius: 999px;
@@ -132,11 +193,13 @@ h1 {
     outline: none;
 }
 
-#input-nombre::placeholder {
+#input-nombre::placeholder,
+#input-para::placeholder {
     color: rgba(226, 207, 160, 0.55);
 }
 
-#input-nombre:focus {
+#input-nombre:focus,
+#input-para:focus {
     border-color: #f5d27a;
     box-shadow: 0 0 12px rgba(245, 210, 122, 0.25);
 }

@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Crear tarjeta de Navidad 🎄</title>
-    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b3d2b' stroke='%23f5d27a' stroke-width='3'/%3E%3Cpolygon points='32,10 16,36 24,36 14,50 50,50 40,36 48,36' fill='%232e8b57'/%3E%3Ccircle cx='32' cy='10' r='4' fill='%23f5d27a'/%3E%3Ccircle cx='28' cy='33' r='2.5' fill='%23e3565e'/%3E%3Ccircle cx='38' cy='41' r='2.5' fill='%23fff0b8'/%3E%3C/svg%3E">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/style.css">
 </head>
 <body>
@@ -13,17 +13,31 @@
     <main class="tarjeta">
         <div class="marco-dorado">
             <h1>¡Feliz Navidad!</h1>
-            <p class="subtitulo">¿De quién viene esta tarjeta?</p>
+            <p class="subtitulo">Completa ambos campos</p>
             <div class="linea-oro"></div>
 
-            <form id="form-nombre" class="form-personalizar">
+            <form id="form-nombre" class="form-personalizar" novalidate>
+                <label class="campo-etiqueta" for="input-nombre">De:</label>
                 <input
                     type="text"
                     id="input-nombre"
-                    placeholder="Ej: María, Juan, Familia Pérez..."
+                    name="de"
+                    placeholder="Escribe quién envía la tarjeta"
                     maxlength="35"
                     required
                 >
+
+                <label class="campo-etiqueta" for="input-para">Para:</label>
+                <input
+                    type="text"
+                    id="input-para"
+                    name="para"
+                    placeholder="Escribe para quién es la tarjeta"
+                    maxlength="35"
+                    required
+                >
+
+                <p id="error-form" class="estado-compartir" role="alert"></p>
                 <button type="submit" class="btn-dorado">Crear tarjeta ✨</button>
             </form>
 
@@ -32,20 +46,5 @@
     </main>
 
     <script src="../js/script.js"></script>
-    <script>
-        (function () {
-            const form = document.getElementById("form-nombre");
-            const input = document.getElementById("input-nombre");
-            if (!form || !input || form.dataset.inlineBound) return;
-            form.dataset.inlineBound = "1";
-
-            form.addEventListener("submit", function (e) {
-                e.preventDefault();
-                const valor = input.value.trim();
-                if (!valor) return;
-                window.location.href = "../index.html?de=" + encodeURIComponent(valor);
-            });
-        })();
-    </script>
 </body>
 </html>
