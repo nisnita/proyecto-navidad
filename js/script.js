@@ -3,7 +3,8 @@ function leerParametrosTarjeta() {
     const de = (params.get("de") || "").trim();
     const para = (params.get("para") || "").trim();
     const abierta = params.get("abierta") === "1";
-    return { de, para, abierta };
+    const hashCrear = window.location.hash === "#crear";
+    return { de, para, abierta, hashCrear };
 }
 
 function construirMensajeTarjeta() {
@@ -76,54 +77,30 @@ async function copiarMensajeSeguro() {
 function lanzarRafagaCopos() {
     const ancho = window.innerWidth;
     const alto = window.innerHeight;
-    const radioMax = Math.hypot(ancho, alto) * 0.62;
+    const radioMax = Math.max(ancho, alto) * 0.55;
 
-    const totalAnillo = 54;
+    const totalAnillo = 48;
     for (let i = 0; i < totalAnillo; i++) {
         const c = document.createElement("span");
         c.className = "copo-rafaga";
         c.textContent = i % 4 === 0 ? "✦" : "❄";
         c.style.left = "50vw";
         c.style.top = "50vh";
-        c.style.fontSize = `${Math.random() * 20 + 14}px`;
+        c.style.fontSize = `${Math.random() * 18 + 13}px`;
 
         const angulo = (Math.PI * 2 * i) / totalAnillo + (Math.random() - 0.5) * 0.14;
-        const factor = 0.45 + Math.random() * 0.65;
+        const factor = 0.45 + Math.random() * 0.6;
         const dx = Math.cos(angulo) * radioMax * factor;
         const dy = Math.sin(angulo) * radioMax * factor;
 
         c.style.setProperty("--dx", `${dx}px`);
         c.style.setProperty("--dy", `${dy}px`);
-        c.style.setProperty("--escala", `${(Math.random() * 0.8 + 1.05).toFixed(2)}`);
-        c.style.setProperty("--rot", `${Math.random() > 0.5 ? "" : "-"}${Math.floor(Math.random() * 280 + 180)}deg`);
-        c.style.setProperty("--dur", `${(Math.random() * 0.45 + 1.15).toFixed(2)}s`);
+        c.style.setProperty("--escala", `${(Math.random() * 0.7 + 1.0).toFixed(2)}`);
+        c.style.setProperty("--rot", `${Math.random() > 0.5 ? "" : "-"}${Math.floor(Math.random() * 260 + 160)}deg`);
+        c.style.setProperty("--dur", `${(Math.random() * 0.4 + 1.1).toFixed(2)}s`);
 
         document.body.appendChild(c);
-        setTimeout(() => c.remove(), 1700);
-    }
-
-    const totalPantalla = 36;
-    for (let i = 0; i < totalPantalla; i++) {
-        const c = document.createElement("span");
-        c.className = "copo-rafaga";
-        const origenX = Math.random() * ancho;
-        const origenY = Math.random() * alto;
-        c.textContent = i % 3 === 0 ? "✦" : "❄";
-        c.style.left = `${origenX}px`;
-        c.style.top = `${origenY}px`;
-        c.style.fontSize = `${Math.random() * 18 + 12}px`;
-
-        const dx = (Math.random() - 0.5) * 260;
-        const dy = (Math.random() - 0.5) * 260 + 90;
-
-        c.style.setProperty("--dx", `${dx}px`);
-        c.style.setProperty("--dy", `${dy}px`);
-        c.style.setProperty("--escala", `${(Math.random() * 0.6 + 0.9).toFixed(2)}`);
-        c.style.setProperty("--rot", `${Math.floor(Math.random() * 360)}deg`);
-        c.style.setProperty("--dur", `${(Math.random() * 0.5 + 1.1).toFixed(2)}s`);
-
-        document.body.appendChild(c);
-        setTimeout(() => c.remove(), 1700);
+        setTimeout(() => c.remove(), 1600);
     }
 }
 
@@ -229,22 +206,21 @@ function configurarSobreEntrada() {
     const tarjeta = document.querySelector(".tarjeta");
     if (!sobre || !btnAbrir) return;
 
-    const { abierta } = leerParametrosTarjeta();
+    const { abierta, hashCrear } = leerParametrosTarjeta();
     let recienCreada = false;
     try {
         recienCreada = sessionStorage.getItem("tarjeta_recien_creada") === "1";
         if (recienCreada) sessionStorage.removeItem("tarjeta_recien_creada");
     } catch {}
 
-    if (abierta || recienCreada) {
-        sobre.style.transition = "none";
+    if (abierta || hashCrear || recienCreada) {
         sobre.classList.add("oculto");
-        if (abierta && window.history && window.history.replaceState) {
+        sobre.style.display = "none";
+        if (window.history && window.history.replaceState) {
             const params = new URLSearchParams(window.location.search);
             params.delete("abierta");
             const qs = params.toString();
-            const nuevaUrl = window.location.pathname + (qs ? `?${qs}` : "");
-            window.history.replaceState({}, "", nuevaUrl);
+            window.history.replaceState({}, "", window.location.pathname + (qs ? `?${qs}` : ""));
         }
         return;
     }
@@ -265,7 +241,6 @@ function configurarSobreEntrada() {
     });
 }
 
-/* --- Detener música al salir, minimizar o ir a otra página --- */
 document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
         VillancicoAudio.detener();
@@ -350,15 +325,8 @@ function iniciarTarjeta() {
                 sessionStorage.setItem("tarjeta_recien_creada", "1");
             } catch {}
 
-            const origen = window.location.origin && window.location.origin !== "null"
-                ? window.location.origin
-                : "";
-            const rutaIndex = window.location.pathname.includes("/pages/")
-                ? window.location.pathname.replace(/\/pages\/[^/]*$/, "/index.html")
-                : window.location.pathname.replace(/[^/]*$/, "index.html");
-
             const params = new URLSearchParams({ de: deVal, para: paraVal, abierta: "1" });
-            window.location.href = `${origen}${rutaIndex}?${params.toString()}`;
+            window.location.href = `../index.html?${params.toString()}#crear`;
         });
     }
 }
